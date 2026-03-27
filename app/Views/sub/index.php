@@ -1,13 +1,19 @@
-<h1>this</h1>
+<h2>Tambah Sub Kriteria</h2>
 
-<form method="post" action="/subkriteria">
-    <?= csrf_field(); ?>
+<form action="<?= base_url('subkriteria/simpan') ?>" method="post">
 
-    <label>Nama Sub Kriteria</label><br>
-    <input type="text" name="nama_sub" required><br><br>
+Kriteria:
+<select name="id_kriteria">
+<?php foreach ($kriteria as $k): ?>
+    <option value="<?= $k['id_kriteria'] ?>"><?= $k['nama_kriteria'] ?></option>
+<?php endforeach; ?>
+</select><br>
 
-    <label>Nilai</label><br>
-    <input type="number" step="0.1" name="nilai" required><br><br>
+Nama Sub:
+<input type="text" name="nama"><br>
 
-    <button type="submit">Simpan</button>
+Nilai:
+<input type="number" step="0.01" name="nilai"><br>
+
+<button type="submit">Simpan</button>
 </form>

@@ -21,3 +21,4 @@ $routes->post('/penilaian/simpan', 'Penilaian::simpan');
 $routes->get('/subkriteria', 'SubKriteria::index');
 $routes->get('/subkriteria/tambah', 'SubKriteria::tambah');
 $routes->post('/subkriteria/simpan', 'SubKriteria::simpan');
+$routes->get('/dashboard', 'Dashboard::index');
