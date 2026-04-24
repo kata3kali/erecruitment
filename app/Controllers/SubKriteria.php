@@ -1,41 +1,60 @@
 <?php
 
 namespace App\Controllers;
+
 use App\Models\SubKriteriaModel;
-use App\Models\KriteriaModel;
 
 class SubKriteria extends BaseController
-{
-    public function index()
-    {
-        $sub = new SubKriteriaModel();
-        $kriteria = new KriteriaModel();
+ {
+    protected $subModel;
 
-        $data['sub'] = $sub->findAll();
-        $data['kriteria'] = $kriteria->findAll();
-
-        return view('sub/index', $data);
+    public function __construct()
+ {
+        $this->subModel = new SubKriteriaModel();
     }
 
-    public function tambah()
-    {
-        $kriteria = new KriteriaModel();
-        $data['kriteria'] = $kriteria->findAll();
+    public function index( $id_kriteria )
+ {
+        $data = $this->subModel
+        ->where( 'id_kriteria', $id_kriteria )
+        ->findAll();
 
-        return view('sub/tambah', $data);
+        return view( 'subkriteria/index', [
+            'sub' => $data,
+            'id_kriteria' => $id_kriteria
+        ] );
+    }
+
+    public function tambah( $id_kriteria )
+ {
+        return view( 'subkriteria/tambah', [
+            'id_kriteria' => $id_kriteria
+        ] );
     }
 
     public function simpan()
-    {
-        $model = new SubKriteriaModel();
+ {
+        $this->subModel->save( [
+            'nama_sub' => $this->request->getPost( 'nama_sub' ),
+            'nilai' => $this->request->getPost( 'nilai' ),
+            'id_kriteria' => $this->request->getPost( 'id_kriteria' )
+        ] );
 
-        $model->save([
-            'id_kriteria' => $this->request->getPost('id_kriteria'),
-            'nama_sub' => $this->request->getPost('nama'),
-            'nilai' => $this->request->getPost('nilai'),
-        ]);
+        return redirect()->to(
+            '/subkriteria/' .
+            $this->request->getPost( 'id_kriteria' )
+        );
+    }
 
-        //return redirect()->to('/subkriteria');
-        echo "Data Berhasil Disimpan";
+    public function hapus( $id )
+ {
+        $sub = $this->subModel->find( $id );
+
+        $this->subModel->delete( $id );
+
+        return redirect()->to(
+            '/subkriteria/' .
+            $sub[ 'id_kriteria' ]
+        );
     }
 }

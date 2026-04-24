@@ -2,64 +2,55 @@
 
 namespace App\Controllers;
 use App\Models\PelamarModel;
+use App\Models\LowonganModel;
 
 class Pelamar extends BaseController
-{
-    public function index()
-    {
-        $model = new PelamarModel();
-        $data['pelamar'] = $model->findAll();
+ {
+    protected $pelamar;
+    protected $lowongan;
 
-        return view('pelamar/index', $data);
+    public function __construct()
+ {
+        $this->pelamar = new PelamarModel();
+        $this->lowongan = new LowonganModel();
     }
+
+    public function dashboard()
+ {
+        if ( session()->get( 'role' ) != 'pelamar' ) {
+            return redirect()->to( '/login' );
+        }
+
+        return view( 'pelamar/dashboard' );
+    }
+
+    // tampil data pelamar
+
+    public function index()
+ {
+        $data[ 'pelamar' ] = $this->pelamar->findAll();
+        return view( 'pelamar/index', $data );
+    }
+
+    // form tambah
 
     public function tambah()
-    {
-        return view('pelamar/tambah');
+ {
+        $data[ 'lowongan' ] = $this->lowongan->findAll();
+        return view( 'pelamar/tambah', $data );
     }
+
+    // simpan data
 
     public function simpan()
-    {
-        $model = new PelamarModel();
+ {
+        $this->pelamar->save( [
+            'nama' => $this->request->getPost( 'nama' ),
+            'id_lowongan' => $this->request->getPost( 'id_lowongan' ),
+            'pendidikan' => $this->request->getPost( 'pendidikan' ),
+            'pengalaman' => $this->request->getPost( 'pengalaman' ),
+        ] );
 
-        $model->save([
-            'nama_pelamar' => $this->request->getPost('nama'),
-            'email' => $this->request->getPost('email'),
-            'pendidikan' => $this->request->getPost('pendidikan'),
-            'pengalaman' => $this->request->getPost('pengalaman'),
-            'tanggal_lamar' => date('Y-m-d')
-        ]);
-
-        return redirect()->to('/pelamar');
-    }
-
-    public function edit($id)
-    {
-        $model = new PelamarModel();
-        $data['pelamar'] = $model->find($id);
-
-        return view('pelamar/edit', $data);
-    }
-
-    public function update($id)
-    {
-        $model = new PelamarModel();
-
-        $model->update($id, [
-            'nama_pelamar' => $this->request->getPost('nama'),
-            'email' => $this->request->getPost('email'),
-            'pendidikan' => $this->request->getPost('pendidikan'),
-            'pengalaman' => $this->request->getPost('pengalaman'),
-        ]);
-
-        return redirect()->to('/pelamar');
-    }
-
-    public function hapus($id)
-    {
-        $model = new PelamarModel();
-        $model->delete($id);
-
-        return redirect()->to('/pelamar');
+        return redirect()->to( '/pelamar' );
     }
 }

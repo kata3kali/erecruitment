@@ -4,12 +4,13 @@ namespace App\Models;
 use CodeIgniter\Model;
 
 class KriteriaModel extends Model
-{
+ {
     protected $table = 'kriteria';
     protected $primaryKey = 'id_kriteria';
     protected $allowedFields = [
         'nama_kriteria',
         'bobot',
-        'atribut'
+        'atribut',
+        'id_lowongan'
     ];
 }

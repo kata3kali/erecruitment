@@ -16,23 +16,11 @@
         <div class="col-md-3">
             <div class="card p-3 shadow">
                 <h5>Lowongan</h5>
-                <a href="<?= base_url('lowongan') ?>" class="btn btn-primary btn-sm">Kelola</a>
+                <a href="<?= base_url('lowongan/list') ?>">Lihat Lowongan</a>
             </div>
         </div>
 
-        <div class="col-md-3">
-            <div class="card p-3 shadow">
-                <h5>Kriteria</h5>
-                <a href="<?= base_url('kriteria') ?>" class="btn btn-warning btn-sm">Kelola</a>
-            </div>
-        </div>
-
-        <div class="col-md-3">
-            <div class="card p-3 shadow">
-                <h5>Sub Kriteria</h5>
-                <a href="<?= base_url('subkriteria') ?>" class="btn btn-info btn-sm">Kelola</a>
-            </div>
-        </div>
+       
 
         <div class="col-md-3">
             <div class="card p-3 shadow">
@@ -44,7 +32,11 @@
         <div class="col-md-3 mt-3">
             <div class="card p-3 shadow">
                 <h5>Perhitungan SAW</h5>
-                <a href="<?= base_url('perhitungan') ?>" class="btn btn-danger btn-sm">Proses</a>
+                <a href="<?= base_url('perhitungan') ?>">
+                    <button class="btn btn-danger">
+                        Proses
+                    </button>
+                </a>
             </div>
         </div>
 
