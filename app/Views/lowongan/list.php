@@ -1,3 +1,7 @@
+<?= $this->extend('layouts/admin') ?>
+
+<?= $this->section('content') ?>
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -22,72 +26,89 @@
     </div>
 
     <!-- Table -->
-    <div class="card shadow-sm">
-        <div class="card-body">
+    <table border="1" cellpadding="8">
 
-            <table class="table table-bordered table-striped">
-                
-                <thead class="table-dark">
-                    <tr>
-                        <th width="50">No</th>
-                        <th>Nama Pekerjaan</th>
-                        <th>Deskripsi</th>
-                        <th width="150">Aksi</th>
-                    </tr>
-                </thead>
+        <tr>
+            <th>No</th>
+            <th>Nama Pekerjaan</th>
+            <th>Deskripsi</th>
+            <th>Kriteria</th>
+            <th>Aksi</th>
+        </tr>
 
-            <tbody>
+        <?php $no = 1; ?>
 
-                <?php if (!empty($lowongan)): ?>
+        <?php foreach ($lowongan as $l): ?>
 
-                    <?php $no=1; ?>
-                    <?php foreach($lowongan as $l): ?>
+            <tr>
 
-                    <tr>
-                        <td><?= $no++ ?></td>
-                        <td><?= $l['nama_pekerjaan'] ?></td>
-                        <td><?= $l['deskripsi'] ?></td>
+                <td><?= $no++ ?></td>
 
-                        <td>
+                <td>
+                    <strong>
+                        <?= $l['nama_pekerjaan'] ?>
+                    </strong>
+                </td>
 
-                            <a href="<?= base_url('lowongan/edit/'.$l['id']) ?>"
-                            class="btn btn-warning btn-sm">
-                            ✏ Edit
-                            </a>
+                <td>
+                    <?= $l['deskripsi'] ?>
+                </td>
 
-                            <a href="<?= base_url('lowongan/hapus/'.$l['id']) ?>"
-                            class="btn btn-danger btn-sm"
-                            onclick="return confirm('Yakin ingin menghapus data ini?')">
-                            🗑 Hapus
-                            </a>
+                <td>
 
-                            <a href="<?= base_url('kriteria/'.$l['id']) ?>"
-                            class="btn btn-info btn-sm">
-                            📋 Kriteria
-                            </a>
+                    <?php if (!empty($l['kriteria'])): ?>
 
-                        </td>
+                        <?php foreach ($l['kriteria'] as $k): ?>
 
-                    </tr>
+                            <b>
+                                <?= $k['nama_kriteria'] ?>
+                                (<?= $k['bobot'] ?>)
+                            </b>
 
-                    <?php endforeach; ?>
+                            <br>
 
-                <?php else: ?>
+                            <?php if (!empty($k['sub'])): ?>
 
-                    <tr>
-                        <td colspan="4" class="text-center">
-                            Belum ada data lowongan
-                        </td>
-                    </tr>
+                                <ul>
 
-                <?php endif; ?>
+                                    <?php foreach ($k['sub'] as $s): ?>
 
-            </tbody>
+                                        <li>
+                                            <?= $s['nama_sub'] ?>
+                                            (<?= $s['nilai'] ?>)
+                                        </li>
 
-            </table>
+                                    <?php endforeach; ?>
 
-        </div>
-    </div>
+                                </ul>
+
+                            <?php endif; ?>
+
+                        <?php endforeach; ?>
+
+                    <?php endif; ?>
+
+                </td>
+
+                <td>
+
+                    <a href="<?= base_url('lowongan/edit/' . $l['id']) ?>">
+                        Edit
+                    </a>
+
+                    |
+
+                    <a href="<?= base_url('lowongan/hapus/' . $l['id']) ?>">
+                        Hapus
+                    </a>
+
+                </td>
+
+            </tr>
+
+        <?php endforeach; ?>
+
+    </table>
 
 </div>
 

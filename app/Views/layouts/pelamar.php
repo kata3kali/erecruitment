@@ -21,7 +21,7 @@
 
         /* SIDEBAR */
 
-        .sidebar {
+        /*.sidebar {
             width: 220px;
             height: 100vh;
             background-color: #0d6efd;
@@ -59,12 +59,77 @@
 
         .topbar {
             background-color: white;
-            padding: 15px;
+            padding: 15px 30px;
             border-bottom: 1px solid #ddd;
 
             display: flex;
             align-items: center;
+            justify-content: space-between;
         }
+        .nav-link-custom{
+
+        color:#666;
+
+        text-decoration:none;
+
+        font-weight:500;
+
+        position:relative;
+
+        padding-bottom:6px;
+
+        transition:0.3s;
+    }
+
+    .nav-link-custom:hover{
+
+        color:#d4a017;
+    }
+
+    .nav-link-custom.active{
+
+        color:#d4a017;
+
+        font-weight:600;
+    }
+
+    .nav-link-custom.active::after{
+
+        content:'';
+
+        position:absolute;
+
+        bottom:0;
+        left:0;
+
+        width:100%;
+        height:3px;
+
+        background:#d4a017;
+
+        border-radius:20px;
+    }
+
+    .profile-avatar{
+
+        width:40px;
+
+        height:40px;
+
+        border-radius:50%;
+
+        background:#ffc107;
+
+        display:flex;
+
+        align-items:center;
+
+        justify-content:center;
+
+        font-weight:700;
+
+        color:#222;
+    }
 
         .content {
             padding: 20px;
@@ -94,7 +159,7 @@
 <div class="wrapper">
 
     <!-- SIDEBAR -->
-    <div class="sidebar" id="sidebar">
+    <!-- <div class="sidebar" id="sidebar">
 
         <h4 class="text-center mb-4">
             Pelamar
@@ -120,22 +185,73 @@
             Logout
         </a>
 
-    </div>
+    </div> -->
 
     <!-- MAIN -->
     <div class="main-content">
 
-        <!-- TOPBAR -->
+       <!-- TOPBAR -->
+
         <div class="topbar">
 
-            <!-- Tombol Toggle -->
-            <button class="btn btn-primary btn-sm" id="toggleSidebar">
-                ☰
-            </button>
+            <!-- KOSONG KIRI -->
+            <div style="width:120px;"></div>
 
-            <h5 class="mb-0">
-                Dashboard Pelamar
-            </h5>
+            <!-- MENU TENGAH -->
+            <div class="d-flex align-items-center gap-4">
+
+                <?php $uri = service('uri'); ?>
+
+            <div class="d-flex align-items-center gap-4">
+
+                <a
+                    href="<?= base_url('pelamar/dashboard') ?>"
+                    class="nav-link-custom <?= ($uri->getSegment(2) == 'dashboard') ? 'active' : '' ?>"
+                >
+                    Home
+                </a>
+
+                <a
+                    href="<?= base_url('lamaran/status') ?>"
+                    class="nav-link-custom <?= ($uri->getSegment(1) == 'lamaran') ? 'active' : '' ?>"
+                >
+                    My Applications
+                </a>
+
+            </div>
+
+                <!-- <a
+                    href="<?= base_url('lamaran/status') ?>"
+                    class="nav-link-custom"
+                >
+                    My Applications
+                </a> -->
+
+            </div>
+
+            <!-- PROFILE KANAN -->
+            <div class="d-flex align-items-center gap-3">
+
+                <a
+                    href="<?= base_url('logout') ?>"
+                    class="btn btn-outline-warning btn-sm"
+                >
+                    Logout
+                </a>
+
+                <div class="profile-avatar">
+
+                    <?= strtoupper(
+                        substr(
+                            session()->get('nama'),
+                            0,
+                            1
+                        )
+                    ) ?>
+
+                </div>
+
+            </div>
 
         </div>
 

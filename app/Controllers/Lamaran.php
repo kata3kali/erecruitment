@@ -2,455 +2,129 @@
 
 namespace App\Controllers;
 
-use App\Models\KriteriaModel;
-use App\Models\SubKriteriaModel;
-use App\Models\LamaranModel;
-use App\Models\PenilaianModel;
-use App\Models\PelamarModel;
-
 class Lamaran extends BaseController
 {
-    protected $kriteriaModel;
-    protected $subModel;
-    protected $lamaranModel;
-    protected $penilaianModel;
-    protected $pelamarModel;
-
-    public function __construct()
+    public function proses($id)
     {
-        $this->kriteriaModel = new KriteriaModel();
-        $this->subModel = new SubKriteriaModel();
-        $this->lamaranModel = new LamaranModel();
-        $this->penilaianModel = new PenilaianModel();
-        $this->pelamarModel = new PelamarModel();
-    }
-
-    // =============================
-    // 🔥 FORM DINAMIS
-    // =============================
-
-    public function form($id_lowongan)
-    {
-        $kriteria = $this->kriteriaModel
-            ->where('id_lowongan', $id_lowongan)
-            ->findAll();
-
-        $sub = [];
-
-        foreach ($kriteria as $k) {
-
-            $sub[$k['id_kriteria']] =
-                $this->subModel
-                    ->where(
-                        'id_kriteria',
-                        $k['id_kriteria']
-                    )
-                    ->findAll();
-        }
-
-        return view('lamaran/form', [
-            'kriteria' => $kriteria,
-            'sub' => $sub,
-            'id_lowongan' => $id_lowongan
-        ]);
-    }
-
-    // =============================
-    // 🔥 SIMPAN LAMARAN + PENILAIAN (FINAL)
-    // =============================
-
-    public function simpan()
-    {
-        $id_lowongan =
-            $this->request->getPost('id_lowongan');
-
-        // 🔥 ambil user login
-        $id_user =
-            session()->get('id_user');
-
-        // 🔥 cari pelamar berdasarkan user
-        $pelamar =
-            $this->pelamarModel
-                ->where('id_user', $id_user)
-                ->first();
-
-        if (!$pelamar) {
-
-            echo "Pelamar tidak ditemukan";
-            die();
-
-        }
-
-        $id_pelamar =
-            $pelamar['id_pelamar'];
-
-        // 🔥 simpan lamaran
-        $this->lamaranModel->insert([
-
-            'id_pelamar' => $id_pelamar,
-
-            'id_lowongan' => $id_lowongan,
-
-            'tanggal' => date('Y-m-d'),
-
-            'status' => 'Diproses'
-
-        ]);
-
-        // 🔥 ambil ID lamaran baru
-        $id_lamaran =
-            $this->lamaranModel->insertID();
-
-        if (!$id_lamaran) {
-
-            echo "ID Lamaran gagal dibuat";
-            die();
-
-        }
-
-        // 🔥 ambil kriteria sesuai lowongan
-        $kriteria =
-            $this->kriteriaModel
-                ->where(
-                    'id_lowongan',
-                    $id_lowongan
-                )
-                ->findAll();
-
-        foreach ($kriteria as $k) {
-
-            $id_sub =
-                $this->request->getPost(
-                    'kriteria_' .
-                    $k['id_kriteria']
-                );
-
-            if ($id_sub) {
-
-                $sub =
-                    $this->subModel
-                        ->find($id_sub);
-
-                if ($sub) {
-
-                    // 🔥 simpan penilaian
-                    $this->penilaianModel->insert([
-
-                        'id_lamaran' => $id_lamaran,
-
-                        'id_kriteria' =>
-                            $k['id_kriteria'],
-
-                        'nilai' =>
-                            $sub['nilai']
-
-                    ]);
-                }
-            }
-        }
-
-        return redirect()->to(
-            '/lamaran/status'
-        );
-    }
-
-    // =============================
-    // 🔥 STATUS LAMARAN PELAMAR
-    // =============================
-
-    public function status()
-    {
-        // ambil user login
-        $id_user = session()->get('id_user');
-
-        // cari pelamar
-        $pelamar = $this->pelamarModel
-            ->where('id_user', $id_user)
-            ->first();
-
-        if (!$pelamar) {
-
-            echo "Pelamar tidak ditemukan";
-            die();
-
-        }
-
-        $id_pelamar =
-            $pelamar['id_pelamar'];
-
-        // ambil semua lamaran pelamar
-        $lamaran = $this->lamaranModel
-            ->where('id_pelamar', $id_pelamar)
-            ->findAll();
-
-        return view('lamaran/status', [
-            'lamaran' => $lamaran
-        ]);
-    }
-
-    // =============================
-    // 🔥 HASIL SAW + RANKING
-    // =============================
-
-    public function hasil($id_lowongan)
-    {
-        // 🔥 hanya admin boleh akses
-        if(session()->get('role') != 'admin'){
-            return redirect()->to('/login');
-        }
-
         $db = \Config\Database::connect();
 
-        // ambil semua data
-        $data = $db->query("
+        $lamaran = $db->table('lamaran l')
 
-            SELECT 
-                l.id as id_lamaran,
-                p.nama_pelamar as nama,
-                k.id_kriteria,
-                k.bobot,
-                k.atribut,
-                pen.nilai
+            ->select('
+                l.*,
+                p.nama_pelamar,
+                p.email,
+                p.pendidikan,
+                low.nama_pekerjaan
+            ')
 
-            FROM lamaran l
+            ->join(
+                'pelamar p',
+                'p.id_pelamar = l.id_pelamar'
+            )
 
-            JOIN pelamar p 
-                ON p.id_pelamar = l.id_pelamar
+            ->join(
+                'lowongan low',
+                'low.id = l.id_lowongan'
+            )
 
-            JOIN penilaian pen 
-                ON pen.id_lamaran = l.id
+            ->where('l.id_lamaran', $id)
 
-            JOIN kriteria k 
-                ON k.id_kriteria = pen.id_kriteria
+            ->get()
 
-            WHERE l.id_lowongan = $id_lowongan
+            ->getRowArray();
 
-        ")->getResultArray();
+        $riwayat = $db->table('tahapan_rekrutmen')
 
+            ->where('id_lamaran', $id)
 
-        // =============================
-        // MATRIX
-        // =============================
+            ->orderBy('id_tahapan', 'DESC')
 
-        $matrix = [];
+            ->get()
 
-        foreach ($data as $d) {
+            ->getResultArray();
 
-            $matrix
-                [$d['id_lamaran']]
-                ['nama']
-                = $d['nama'];
+        return view('lamaran/proses', [
 
-            $matrix
-                [$d['id_lamaran']]
-                ['nilai']
-                [$d['id_kriteria']]
-                = $d['nilai'];
-        }
+            'menu' => 'pelamar',
 
+            'lamaran' => $lamaran,
 
-        // =============================
-        // NORMALISASI + SAW
-        // =============================
+            'riwayat' => $riwayat
 
-        $hasil = [];
-
-        foreach ($matrix as $id_lamaran => $m) {
-
-            $total = 0;
-
-            foreach (
-                $m['nilai']
-                as $id_kriteria => $nilai
-            ) {
-
-                $all = [];
-
-                foreach ($matrix as $x) {
-
-                    $all[] =
-                        $x['nilai']
-                        [$id_kriteria] ?? 0;
-                }
-
-                $max = max($all);
-                $min = min($all);
-
-                foreach ($data as $d) {
-
-                    if (
-                        $d['id_kriteria']
-                        == $id_kriteria
-                    ) {
-
-                        $atribut =
-                            $d['atribut'];
-
-                        $bobot =
-                            $d['bobot'];
-
-                        break;
-                    }
-                }
-
-                // normalisasi
-                if ($atribut == 'benefit') {
-
-                    if ($max != 0)
-                        $r = $nilai / $max;
-                    else
-                        $r = 0;
-
-                } else {
-
-                    if ($nilai != 0)
-                        $r = $min / $nilai;
-                    else
-                        $r = 0;
-
-                }
-
-                // hitung nilai akhir
-                $total += $bobot * $r;
-            }
-
-            $hasil[] = [
-
-                'nama' => $m['nama'],
-
-                'nilai' => $total
-
-            ];
-        }
-
-
-        // =============================
-        // SORT RANKING
-        // =============================
-
-        usort($hasil, function ($a, $b) {
-
-            return
-                $b['nilai']
-                <=>
-                $a['nilai'];
-
-        });
-
-
-        return view(
-            'lamaran/hasil',
-            ['hasil' => $hasil]
-        );
+        ]);
     }
 
-
-    // =============================
-    // 🔥 UPDATE STATUS ADMIN
-    // =============================
-
-    public function updateStatus()
+    public function updateTahap($id)
     {
-        $id_lamaran =
-            $this->request->getPost('id_lamaran');
+        $db = \Config\Database::connect();
 
         $status =
-            $this->request->getPost('status');
+        $this->request->getPost('status');
 
-        $this->lamaranModel->update(
+        $catatan =
+        $this->request->getPost('catatan');
 
-            $id_lamaran,
+        // =========================
+        // UPLOAD DOKUMEN
+        // =========================
 
-            [
-                'status' => $status
-            ]
+        $file =
+        $this->request->getFile('dokumen');
 
-        );
+        $namaFile = null;
 
-        return redirect()->back();
-    }
+        if ($file && $file->isValid()) {
 
-    public function seleksi($id_lamaran)
-    {
-        $data = $this->lamaranModel
-            ->where('id', $id_lamaran)
-            ->first();
+            $namaFile =
+            $file->getRandomName();
 
-        return view(
-            'lamaran/seleksi',
-            ['lamaran' => $data]
-        );
-    }
-
-    public function updateSeleksi()
-    {
-        $id_lamaran =
-            $this->request->getPost('id_lamaran');
-
-        // upload psikotes
-        $filePsikotes =
-            $this->request->getFile('file_psikotes');
-
-        $namaPsikotes = null;
-
-        if($filePsikotes->isValid()){
-
-            $namaPsikotes =
-                $filePsikotes->getRandomName();
-
-            $filePsikotes->move(
-                'uploads',
-                $namaPsikotes
+            $file->move(
+                'uploads/tahapan',
+                $namaFile
             );
 
         }
 
-        // upload wawancara
-        $fileWawancara =
-            $this->request->getFile('file_wawancara');
+        // =========================
+        // UPDATE STATUS LAMARAN
+        // =========================
 
-        $namaWawancara = null;
+        $db->table('lamaran')
 
-        if($fileWawancara->isValid()){
+            ->where('id_lamaran', $id)
 
-            $namaWawancara =
-                $fileWawancara->getRandomName();
+            ->update([
+                'status_lamaran' => $status
+            ]);
 
-            $fileWawancara->move(
-                'uploads',
-                $namaWawancara
+        // =========================
+        // INSERT RIWAYAT TAHAPAN
+        // =========================
+
+        $db->table('tahapan_rekrutmen')
+
+            ->insert([
+
+                'id_lamaran' => $id,
+
+                'tahapan' => $status,
+
+                'catatan' => $catatan,
+
+                'dokumen' => $namaFile,
+
+                'created_at' => date('Y-m-d H:i:s')
+
+            ]);
+
+        return redirect()
+
+            ->to('/lamaran/proses/'.$id)
+
+            ->with(
+                'success',
+                'Tahapan berhasil diperbarui'
             );
-
-        }
-
-        $this->lamaranModel->update(
-
-            $id_lamaran,
-
-            [
-
-                'status' =>
-                    $this->request
-                    ->getPost('status'),
-
-                'psikotes_status' =>
-                    $this->request
-                    ->getPost('psikotes_status'),
-
-                'wawancara_status' =>
-                    $this->request
-                    ->getPost('wawancara_status'),
-
-                'file_psikotes' =>
-                    $namaPsikotes,
-
-                'file_wawancara' =>
-                    $namaWawancara
-
-            ]
-
-        );
-
-        return redirect()->back();
     }
 }

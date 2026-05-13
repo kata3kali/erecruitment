@@ -58,3 +58,7 @@ $routes->post( '/lamaran/update-status', 'Lamaran::updateStatus' );
 $routes->get( '/pelamar/dashboard', 'Pelamar::dashboard' );
 $routes->get( '/lamaran/seleksi/(:num)', 'Lamaran::seleksi/$1' );
 $routes->post( '/lamaran/update-seleksi', 'Lamaran::updateSeleksi' );
+//$routes->get('/admin/applicants','Pelamar::admin');
+$routes->get('/admin/ranking', 'Ranking::index');
+$routes->get('/lamaran/proses/(:num)','Lamaran::proses/$1');
+$routes->post('/lamaran/updateTahap/(:num)','Lamaran::updateTahap/$1');

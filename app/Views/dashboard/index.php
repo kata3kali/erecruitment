@@ -1,47 +1,136 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Dashboard Admin</title>
+<?= $this->extend('layouts/admin') ?>
 
-    <!-- Bootstrap 5 -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body>
+<?= $this->section('content') ?>
 
-<div class="container mt-4">
-    <h2 class="mb-4">Dashboard Admin</h2>
+<!-- CARDS -->
 
-    <div class="row">
+<div class="grid
+            grid-cols-1
+            md:grid-cols-3
+            gap-6 mb-8">
 
-        <div class="col-md-3">
-            <div class="card p-3 shadow">
-                <h5>Lowongan</h5>
-                <a href="<?= base_url('lowongan/list') ?>">Lihat Lowongan</a>
-            </div>
-        </div>
+    <!-- TOTAL PELAMAR -->
 
-       
+    <div class="bg-white p-6 rounded-2xl border">
 
-        <div class="col-md-3">
-            <div class="card p-3 shadow">
-                <h5>Pelamar</h5>
-                <a href="<?= base_url('pelamar') ?>" class="btn btn-success btn-sm">Lihat</a>
-            </div>
-        </div>
+        <h3 class="text-gray-500 text-sm mb-2">
+            Total Applicants
+        </h3>
 
-        <div class="col-md-3 mt-3">
-            <div class="card p-3 shadow">
-                <h5>Perhitungan SAW</h5>
-                <a href="<?= base_url('perhitungan') ?>">
-                    <button class="btn btn-danger">
-                        Proses
-                    </button>
-                </a>
-            </div>
-        </div>
+        <h1 class="text-4xl font-bold">
+            <?= $total_pelamar ?>
+        </h1>
 
     </div>
+
+    <!-- LOWONGAN -->
+
+    <div class="bg-white p-6 rounded-2xl border">
+
+        <h3 class="text-gray-500 text-sm mb-2">
+            Total Jobs
+        </h3>
+
+        <h1 class="text-4xl font-bold">
+            <?= $total_lowongan ?>
+        </h1>
+
+    </div>
+
+    <!-- HIRED -->
+
+    <div class="bg-white p-6 rounded-2xl border">
+
+        <h3 class="text-gray-500 text-sm mb-2">
+            Accepted Candidates
+        </h3>
+
+        <h1 class="text-4xl font-bold">
+            <?= $total_hired ?>
+        </h1>
+
+    </div>
+
 </div>
 
-</body>
-</html>
+<!-- TABLE -->
+
+<div class="bg-white rounded-2xl border overflow-hidden">
+
+    <div class="p-5 border-b">
+
+        <h3 class="font-bold text-lg">
+            Recent Applications
+        </h3>
+
+    </div>
+
+    <div class="overflow-x-auto">
+
+        <table class="w-full">
+
+            <thead class="bg-gray-50">
+
+                <tr>
+
+                    <th class="text-left p-4">
+                        ID Pelamar
+                    </th>
+
+                    <th class="text-left p-4">
+                        Lowongan
+                    </th>
+
+                    <th class="text-left p-4">
+                        Tanggal
+                    </th>
+
+                    <th class="text-left p-4">
+                        Status
+                    </th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                <?php foreach($recent as $r): ?>
+
+                <tr class="border-t hover:bg-gray-50">
+
+                    <td class="p-4">
+                        <?= $r['id_pelamar'] ?>
+                    </td>
+
+                    <td class="p-4">
+                        <?= $r['id_lowongan'] ?>
+                    </td>
+
+                    <td class="p-4">
+                        <?= $r['tanggal'] ?>
+                    </td>
+
+                    <td class="p-4">
+
+                        <span class="px-3 py-1 rounded-full bg-yellow-100 text-yellow-700 text-sm">
+
+                            <?= $r['status'] ?>
+
+                        </span>
+
+                    </td>
+
+                </tr>
+
+                <?php endforeach; ?>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<?= $this->endSection() ?>
