@@ -62,3 +62,13 @@ $routes->post( '/lamaran/update-seleksi', 'Lamaran::updateSeleksi' );
 $routes->get('/admin/ranking', 'Ranking::index');
 $routes->get('/lamaran/proses/(:num)','Lamaran::proses/$1');
 $routes->post('/lamaran/updateTahap/(:num)','Lamaran::updateTahap/$1');
+$routes->get('/perhitungan/luluskan/(:num)','Perhitungan::luluskan/$1');
+$routes->post(
+    '/pelamar/update-tahap',
+    'Pelamar::updateTahap'
+);
+
+$routes->get(
+    '/pelamar/detail/(:num)',
+    'Pelamar::detail/$1'
+);

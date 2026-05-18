@@ -4,18 +4,21 @@ namespace App\Controllers;
 use App\Models\PelamarModel;
 use App\Models\LowonganModel;
 use App\Models\LamaranModel;
+use App\Models\TahapanRekrutmenModel;
 
 class Pelamar extends BaseController
  {
     protected $pelamar;
     protected $lowongan;
     protected $lamaran;
+    protected $tahapan;
 
     public function __construct()
     {
         $this->pelamar = new PelamarModel();
         $this->lowongan = new LowonganModel();
         $this->lamaran = new LamaranModel();
+        $this->tahapan = new TahapanRekrutmenModel();
     }
 
     public function dashboard()
@@ -114,6 +117,75 @@ class Pelamar extends BaseController
         ]);
     }
 
+    public function updateTahap()
+    {
+        $dokumen = $this->request->getFile('dokumen');
+
+        $namaDokumen = null;
+
+        // =========================
+        // UPLOAD FILE
+        // =========================
+
+        if ($dokumen && $dokumen->isValid()) {
+
+            $namaDokumen =
+                $dokumen->getRandomName();
+
+            $dokumen->move(
+                'uploads/tahapan',
+                $namaDokumen
+            );
+
+        }
+
+        // =========================
+        // SIMPAN TAHAPAN
+        // =========================
+
+        $this->tahapan->save([
+
+            'id_lamaran' =>
+                $this->request->getPost('id_lamaran'),
+
+            'nama_tahap' =>
+                $this->request->getPost('nama_tahap'),
+
+            'status' =>
+                $this->request->getPost('status'),
+
+            'catatan' =>
+                $this->request->getPost('catatan'),
+
+            'dokumen' =>
+                $namaDokumen
+
+        ]);
+
+        // =========================
+        // UPDATE STATUS LAMARAN
+        // =========================
+
+        $db = \Config\Database::connect();
+
+        $db->table('lamaran')
+            ->where(
+                'id_lamaran',
+                $this->request->getPost('id_lamaran')
+            )
+            ->update([
+                'status' =>
+                    $this->request->getPost('nama_tahap')
+            ]);
+
+        return redirect()
+            ->back()
+            ->with(
+                'success',
+                'Tahapan berhasil diperbarui'
+            );
+    }
+
     public function admin()
     {
         return view('pelamar/admin');
@@ -132,6 +204,7 @@ class Pelamar extends BaseController
             pelamar.nama_pelamar,
             pelamar.email,
             pelamar.pendidikan,
+            pelamar.tanggal_lamar,
             lowongan.nama_pekerjaan
         ');
 
@@ -145,63 +218,21 @@ class Pelamar extends BaseController
             'lowongan.id = lamaran.id_lowongan'
         );
 
-        // =========================
-        // FILTER STATUS
-        // =========================
-
-        if ($this->request->getGet('status')) {
-
-            $builder->where(
-                'lamaran.status_terakhir',
-                $this->request->getGet('status')
-            );
-
-        }
-
-        // =========================
-        // SEARCH NAMA
-        // =========================
-
-        if ($this->request->getGet('keyword')) {
-
-            $builder->like(
-                'pelamar.nama_pelamar',
-                $this->request->getGet('keyword')
-            );
-
-        }
-
-        // =========================
-        // FILTER LOWONGAN
-        // =========================
-
-        if ($this->request->getGet('lowongan')) {
-
-            $builder->where(
-                'lamaran.id_lowongan',
-                $this->request->getGet('lowongan')
-            );
-
-        }
-
         $builder->orderBy(
             'lamaran.id_lamaran',
             'DESC'
         );
 
-        $lamaran = $builder
-            ->get()
-            ->getResultArray();
+        $data['pelamar'] =
+            $builder->get()->getResultArray();
 
-        return view('pelamar/index', [
+        $data['lowongan'] =
+            $this->lowongan->findAll();
 
-            'menu' => 'pelamar',
-
-            'pelamar' => $lamaran,
-
-            'lowongan' => $this->lowongan->findAll()
-
-        ]);
+        return view(
+            'pelamar/index',
+            $data
+        );
     }
 
     // form tambah

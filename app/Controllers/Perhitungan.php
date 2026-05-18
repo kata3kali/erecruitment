@@ -23,6 +23,41 @@ class Perhitungan extends BaseController
         );
     }
 
+    public function luluskan($id_lamaran)
+    {
+        $db = \Config\Database::connect();
+
+        // update status
+
+        $db->table('lamaran')
+            ->where('id_lamaran', $id_lamaran)
+            ->update([
+                'status' => 'lulus administrasi'
+            ]);
+
+        // insert riwayat
+
+        $db->table('tahapan_rekrutmen')
+            ->insert([
+
+                'id_lamaran' => $id_lamaran,
+
+                'tahapan' => 'lulus administrasi',
+
+                'catatan' => 'Lolos hasil seleksi SAW',
+
+                'created_at' => date('Y-m-d H:i:s')
+
+            ]);
+
+        return redirect()
+            ->back()
+            ->with(
+                'success',
+                'Pelamar berhasil diluluskan'
+            );
+    }
+
     public function index($id_lowongan)
     {
         if(session()->get('role') != 'admin'){
@@ -33,7 +68,7 @@ class Perhitungan extends BaseController
         // ambil semua data penilaian
         $data = $db->query("
         SELECT 
-        l.id as id_lamaran,
+        l.id_lamaran,
         l.status,
         p.nama_pelamar as nama,
         k.id_kriteria,
@@ -42,7 +77,7 @@ class Perhitungan extends BaseController
         pen.nilai
         FROM lamaran l
         JOIN pelamar p ON p.id_pelamar = l.id_pelamar
-        JOIN penilaian pen ON pen.id_lamaran = l.id
+        JOIN penilaian pen ON pen.id_lamaran = l.id_lamaran
         JOIN kriteria k ON k.id_kriteria = pen.id_kriteria
         WHERE l.id_lowongan = $id_lowongan
         ")->getResultArray();
@@ -109,7 +144,17 @@ class Perhitungan extends BaseController
             return $b['nilai'] <=> $a['nilai'];
         });
 
-        return view('perhitungan/index', ['hasil' => $hasil,'id_lowongan' => $id_lowongan]);
+        return view('perhitungan/index', [
+
+            'title' => 'Ranking SAW',
+
+            'menu' => 'ranking',
+
+            'hasil' => $hasil,
+
+            'id_lowongan' => $id_lowongan
+
+        ]);
     }
 
 }

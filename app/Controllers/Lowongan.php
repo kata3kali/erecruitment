@@ -6,6 +6,7 @@ use App\Models\LowonganModel;
 use App\Models\KriteriaModel;
 use App\Models\SubKriteriaModel;
 
+
 class Lowongan extends BaseController
 {
     protected $lowonganModel;
@@ -36,7 +37,7 @@ class Lowongan extends BaseController
     {
         $db = \Config\Database::connect();
 
-        $lowongan = $this->LowonganModel->findAll();
+        $lowongan = $this->lowonganModel->findAll();
 
         foreach ($lowongan as &$l) {
 
@@ -227,7 +228,7 @@ class Lowongan extends BaseController
         // UPDATE LOWONGAN
         // =========================
 
-        $this->LowonganModel->update($id, [
+        $this->lowonganModel->update($id, [
             'nama_pekerjaan' => $this->request->getPost('nama_pekerjaan'),
             'deskripsi'      => $this->request->getPost('deskripsi')
         ]);
@@ -291,14 +292,14 @@ class Lowongan extends BaseController
 
         $db->transComplete();
 
-        return redirect()->to('/lowongan/list');
+        return redirect()->to('/admin/lowongan');
     }
 
     public function hapus($id)
     {
-        $this->LowonganModel->delete($id);
+        $this->lowonganModel->delete($id);
 
-        return redirect()->to('/lowongan/list');
+        return redirect()->to('/admin/lowongan');
     }
 
     public function pelamar()
