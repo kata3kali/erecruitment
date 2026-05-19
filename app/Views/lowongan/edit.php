@@ -77,6 +77,34 @@
 
                 </div>
 
+                <div class="grid md:grid-cols-3 gap-5">
+
+                    <div>
+                        <label class="block mb-2 font-semibold">Start Date</label>
+                        <input type="date" name="start_date"
+                               value="<?= $lowongan['start_date'] ?? '' ?>"
+                               class="w-full border border-gray-300 rounded-2xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-yellow-400">
+                    </div>
+
+                    <div>
+                        <label class="block mb-2 font-semibold">End Date <span class="text-xs text-gray-400">(expired)</span></label>
+                        <input type="date" name="end_date"
+                               value="<?= $lowongan['end_date'] ?? '' ?>"
+                               class="w-full border border-gray-300 rounded-2xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-yellow-400">
+                    </div>
+
+                    <div>
+                        <label class="block mb-2 font-semibold">Status</label>
+                        <select name="status"
+                                class="w-full border border-gray-300 rounded-2xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-yellow-400">
+                            <option value="draft"   <?= ($lowongan['status'] ?? '') === 'draft'   ? 'selected' : '' ?>>Draft</option>
+                            <option value="active"  <?= ($lowongan['status'] ?? '') === 'active'  ? 'selected' : '' ?>>Active Posted</option>
+                            <option value="expired" <?= ($lowongan['status'] ?? '') === 'expired' ? 'selected' : '' ?>>Expired</option>
+                        </select>
+                    </div>
+
+                </div>
+
             </div>
 
         </div>
@@ -656,7 +684,8 @@ document.getElementById(
 
         });
 
-        if(total != 100){
+        let bobotInputs = document.querySelectorAll('.bobot-input');
+        if(bobotInputs.length > 0 && total != 100){
 
             e.preventDefault();
 

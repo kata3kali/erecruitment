@@ -1,4 +1,3 @@
-```php
 <?= $this->extend('layouts/admin') ?>
 
 <?= $this->section('content') ?>
@@ -15,7 +14,7 @@
         <div>
 
             <h1 class="text-3xl font-bold">
-                Manage Applicants
+                Applicants & Ranking
             </h1>
 
             <p class="text-gray-500 mt-1">
@@ -23,6 +22,12 @@
             </p>
 
         </div>
+
+        <a href="<?= base_url('perhitungan') ?>"
+           class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-3 rounded-2xl font-semibold transition w-fit">
+            <span class="material-symbols-outlined">leaderboard</span>
+            Ranking SAW
+        </a>
 
     </div>
 
@@ -442,4 +447,3 @@
 </div>
 
 <?= $this->endSection() ?>
-```

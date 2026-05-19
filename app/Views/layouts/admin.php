@@ -108,24 +108,9 @@
 
             </a>
 
-            <a href="<?= base_url('perhitungan') ?>"
-               class="flex items-center gap-3 px-4 py-3 rounded-xl transition
-                <?= (($menu ?? '') == 'ranking') 
-                    ? 'bg-yellow-400 text-black font-semibold'
-                    : 'hover:bg-gray-700'
-                ?>">
-
-                <span class="material-symbols-outlined">
-                    leaderboard
-                </span>
-
-                Ranking SAW
-
-            </a>
-
             <a href="<?= base_url('pelamar') ?>"
                class="flex items-center gap-3 px-4 py-3 rounded-xl transition
-                <?= (($menu ?? '') == 'pelamar') 
+                <?= (in_array(($menu ?? ''), ['pelamar', 'ranking']))
                     ? 'bg-yellow-400 text-black font-semibold'
                     : 'hover:bg-gray-700'
                 ?>">
@@ -134,7 +119,7 @@
                     groups
                 </span>
 
-                Manage Applicants
+                Applicants & Ranking
 
             </a>
 

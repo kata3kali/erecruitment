@@ -14,6 +14,9 @@ class LamaranModel extends Model
 
         'id_pelamar',
         'id_lowongan',
+        'tanggal',
+        'status',
+        'status_lamaran',
         'status_terakhir'
 
     ];

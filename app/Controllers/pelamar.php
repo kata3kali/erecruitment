@@ -7,7 +7,7 @@ use App\Models\LamaranModel;
 use App\Models\TahapanRekrutmenModel;
 
 class Pelamar extends BaseController
- {
+{
     protected $pelamar;
     protected $lowongan;
     protected $lamaran;
@@ -15,188 +15,66 @@ class Pelamar extends BaseController
 
     public function __construct()
     {
-        $this->pelamar = new PelamarModel();
+        $this->pelamar  = new PelamarModel();
         $this->lowongan = new LowonganModel();
-        $this->lamaran = new LamaranModel();
-        $this->tahapan = new TahapanRekrutmenModel();
+        $this->lamaran  = new LamaranModel();
+        $this->tahapan  = new TahapanRekrutmenModel();
     }
 
     public function dashboard()
     {
         if (session()->get('role') != 'pelamar') {
-
             return redirect()->to('/login');
-
         }
 
         $db = \Config\Database::connect();
 
-        // =========================
-        // TOTAL LOWONGAN
-        // =========================
+        $totalLowongan = $db->table('lowongan')->countAllResults();
 
-        $totalLowongan = $db
-            ->table('lowongan')
-            ->countAllResults();
-
-        // =========================
-        // TOTAL LAMARAN USER
-        // =========================
-
-        $pelamar = $db
-            ->table('pelamar')
-            ->where(
-                'id_user',
-                session()->get('id_user')
-            )
-            ->get()
-            ->getRowArray();
+        $pelamar = $db->table('pelamar')
+            ->where('id_user', session()->get('id_user'))
+            ->get()->getRowArray();
 
         $totalLamaran = 0;
-        $pending = 0;
-        $diterima = 0;
+        $pending      = 0;
+        $diterima     = 0;
 
         if ($pelamar) {
-
-            $totalLamaran = $db
-                ->table('lamaran')
-                ->where(
-                    'id_pelamar',
-                    $pelamar['id_pelamar']
-                )
+            $totalLamaran = $db->table('lamaran')
+                ->where('id_pelamar', $pelamar['id_pelamar'])
                 ->countAllResults();
 
-            $pending = $db
-                ->table('lamaran')
-                ->where(
-                    'id_pelamar',
-                    $pelamar['id_pelamar']
-                )
-                ->where(
-                    'status',
-                    'pending'
-                )
+            $pending = $db->table('lamaran')
+                ->where('id_pelamar', $pelamar['id_pelamar'])
+                ->where('status', 'pending')
                 ->countAllResults();
 
-            $diterima = $db
-                ->table('lamaran')
-                ->where(
-                    'id_pelamar',
-                    $pelamar['id_pelamar']
-                )
-                ->where(
-                    'status',
-                    'diterima'
-                )
+            $diterima = $db->table('lamaran')
+                ->where('id_pelamar', $pelamar['id_pelamar'])
+                ->where('status', 'diterima')
                 ->countAllResults();
-
         }
 
-        // =========================
-        // DATA LOWONGAN
-        // =========================
-
-        $lowongan = $db
-            ->table('lowongan')
+        $lowongan = $db->table('lowongan')
             ->orderBy('id', 'DESC')
-            ->get()
-            ->getResultArray();
+            ->get()->getResultArray();
 
         return view('pelamar/dashboard', [
-
-            'lowongan' => $lowongan,
-
+            'lowongan'      => $lowongan,
             'totalLowongan' => $totalLowongan,
-
-            'totalLamaran' => $totalLamaran,
-
-            'pending' => $pending,
-
-            'diterima' => $diterima
-
+            'totalLamaran'  => $totalLamaran,
+            'pending'       => $pending,
+            'diterima'      => $diterima,
         ]);
     }
-
-    public function updateTahap()
-    {
-        $dokumen = $this->request->getFile('dokumen');
-
-        $namaDokumen = null;
-
-        // =========================
-        // UPLOAD FILE
-        // =========================
-
-        if ($dokumen && $dokumen->isValid()) {
-
-            $namaDokumen =
-                $dokumen->getRandomName();
-
-            $dokumen->move(
-                'uploads/tahapan',
-                $namaDokumen
-            );
-
-        }
-
-        // =========================
-        // SIMPAN TAHAPAN
-        // =========================
-
-        $this->tahapan->save([
-
-            'id_lamaran' =>
-                $this->request->getPost('id_lamaran'),
-
-            'nama_tahap' =>
-                $this->request->getPost('nama_tahap'),
-
-            'status' =>
-                $this->request->getPost('status'),
-
-            'catatan' =>
-                $this->request->getPost('catatan'),
-
-            'dokumen' =>
-                $namaDokumen
-
-        ]);
-
-        // =========================
-        // UPDATE STATUS LAMARAN
-        // =========================
-
-        $db = \Config\Database::connect();
-
-        $db->table('lamaran')
-            ->where(
-                'id_lamaran',
-                $this->request->getPost('id_lamaran')
-            )
-            ->update([
-                'status' =>
-                    $this->request->getPost('nama_tahap')
-            ]);
-
-        return redirect()
-            ->back()
-            ->with(
-                'success',
-                'Tahapan berhasil diperbarui'
-            );
-    }
-
-    public function admin()
-    {
-        return view('pelamar/admin');
-    }
-
-    // tampil data pelamar
 
     public function index()
     {
-        $db = \Config\Database::connect();
+        if (session()->get('role') != 'admin') {
+            return redirect()->to('/login');
+        }
 
+        $db      = \Config\Database::connect();
         $builder = $db->table('lamaran');
 
         $builder->select('
@@ -205,55 +83,159 @@ class Pelamar extends BaseController
             pelamar.email,
             pelamar.pendidikan,
             pelamar.tanggal_lamar,
+            pelamar.id_pelamar,
             lowongan.nama_pekerjaan
         ');
 
-        $builder->join(
-            'pelamar',
-            'pelamar.id_pelamar = lamaran.id_pelamar'
-        );
+        $builder->join('pelamar', 'pelamar.id_pelamar = lamaran.id_pelamar');
+        $builder->join('lowongan', 'lowongan.id = lamaran.id_lowongan');
 
-        $builder->join(
-            'lowongan',
-            'lowongan.id = lamaran.id_lowongan'
-        );
+        if ($id_lowongan = $this->request->getGet('lowongan')) {
+            $builder->where('lamaran.id_lowongan', $id_lowongan);
+        }
 
-        $builder->orderBy(
-            'lamaran.id_lamaran',
-            'DESC'
-        );
+        if ($status = $this->request->getGet('status')) {
+            $builder->where('lamaran.status_lamaran', $status);
+        }
 
-        $data['pelamar'] =
-            $builder->get()->getResultArray();
+        if ($keyword = $this->request->getGet('keyword')) {
+            $builder->like('pelamar.nama_pelamar', $keyword);
+        }
 
-        $data['lowongan'] =
-            $this->lowongan->findAll();
+        $builder->orderBy('lamaran.id_lamaran', 'DESC');
 
-        return view(
-            'pelamar/index',
-            $data
-        );
+        $data['pelamar']  = $builder->get()->getResultArray();
+        $data['lowongan'] = $this->lowongan->findAll();
+        $data['title']    = 'Manage Applicants';
+        $data['menu']     = 'pelamar';
+
+        return view('pelamar/index', $data);
     }
 
-    // form tambah
+    public function detail($id)
+    {
+        if (session()->get('role') != 'admin') {
+            return redirect()->to('/login');
+        }
+
+        $db = \Config\Database::connect();
+
+        $pelamar = $db->table('pelamar')
+            ->where('id_pelamar', $id)
+            ->get()->getRowArray();
+
+        if (!$pelamar) {
+            return redirect()->to('/pelamar');
+        }
+
+        $lamaran = $db->table('lamaran l')
+            ->select('l.*, low.nama_pekerjaan, low.deskripsi')
+            ->join('lowongan low', 'low.id = l.id_lowongan')
+            ->where('l.id_pelamar', $id)
+            ->orderBy('l.id_lamaran', 'DESC')
+            ->get()->getResultArray();
+
+        return view('pelamar/detail', [
+            'menu'    => 'pelamar',
+            'title'   => 'Detail Pelamar',
+            'pelamar' => $pelamar,
+            'lamaran' => $lamaran,
+        ]);
+    }
+
+    public function edit($id)
+    {
+        if (session()->get('role') != 'admin') {
+            return redirect()->to('/login');
+        }
+
+        $pelamar = $this->pelamar->find($id);
+
+        if (!$pelamar) {
+            return redirect()->to('/pelamar');
+        }
+
+        return view('pelamar/edit', [
+            'menu'    => 'pelamar',
+            'title'   => 'Edit Pelamar',
+            'pelamar' => $pelamar,
+        ]);
+    }
+
+    public function update($id)
+    {
+        $this->pelamar->update($id, [
+            'nama_pelamar' => $this->request->getPost('nama'),
+            'email'        => $this->request->getPost('email'),
+            'pendidikan'   => $this->request->getPost('pendidikan'),
+            'pengalaman'   => $this->request->getPost('pengalaman'),
+        ]);
+
+        return redirect()->to('/pelamar')->with('success', 'Data pelamar berhasil diperbarui');
+    }
+
+    public function hapus($id)
+    {
+        $db = \Config\Database::connect();
+
+        // hapus penilaian terkait
+        $lamaran = $db->table('lamaran')->where('id_pelamar', $id)->get()->getResultArray();
+        foreach ($lamaran as $l) {
+            $db->table('penilaian')->where('id_lamaran', $l['id_lamaran'])->delete();
+            $db->table('tahapan_rekrutmen')->where('id_lamaran', $l['id_lamaran'])->delete();
+        }
+        $db->table('lamaran')->where('id_pelamar', $id)->delete();
+        $this->pelamar->delete($id);
+
+        return redirect()->to('/pelamar')->with('success', 'Data pelamar berhasil dihapus');
+    }
 
     public function tambah()
- {
-        $data[ 'lowongan' ] = $this->lowongan->findAll();
-        return view( 'pelamar/tambah', $data );
+    {
+        $data['lowongan'] = $this->lowongan->findAll();
+        return view('pelamar/tambah', $data);
     }
 
-    // simpan data
-
     public function simpan()
- {
-        $this->pelamar->save( [
-            'nama' => $this->request->getPost( 'nama' ),
-            'id_lowongan' => $this->request->getPost( 'id_lowongan' ),
-            'pendidikan' => $this->request->getPost( 'pendidikan' ),
-            'pengalaman' => $this->request->getPost( 'pengalaman' ),
-        ] );
+    {
+        $this->pelamar->save([
+            'nama_pelamar' => $this->request->getPost('nama'),
+            'id_lowongan'  => $this->request->getPost('id_lowongan'),
+            'pendidikan'   => $this->request->getPost('pendidikan'),
+            'pengalaman'   => $this->request->getPost('pengalaman'),
+        ]);
 
-        return redirect()->to( '/pelamar' );
+        return redirect()->to('/pelamar');
+    }
+
+    public function admin()
+    {
+        return view('pelamar/admin');
+    }
+
+    public function updateTahap()
+    {
+        $dokumen     = $this->request->getFile('dokumen');
+        $namaDokumen = null;
+
+        if ($dokumen && $dokumen->isValid()) {
+            $namaDokumen = $dokumen->getRandomName();
+            $dokumen->move('uploads/tahapan', $namaDokumen);
+        }
+
+        $this->tahapan->save([
+            'id_lamaran'  => $this->request->getPost('id_lamaran'),
+            'nama_tahap'  => $this->request->getPost('nama_tahap'),
+            'status'      => $this->request->getPost('status'),
+            'catatan'     => $this->request->getPost('catatan'),
+            'dokumen'     => $namaDokumen,
+        ]);
+
+        $db = \Config\Database::connect();
+        $db->table('lamaran')
+            ->where('id_lamaran', $this->request->getPost('id_lamaran'))
+            ->update(['status' => $this->request->getPost('nama_tahap')]);
+
+        return redirect()->back()->with('success', 'Tahapan berhasil diperbarui');
     }
 }

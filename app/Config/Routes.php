@@ -72,3 +72,5 @@ $routes->get(
     '/pelamar/detail/(:num)',
     'Pelamar::detail/$1'
 );
+
+$routes->post('/lowongan/simpan-basic', 'Lowongan::simpanBasic');

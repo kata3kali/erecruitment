@@ -19,38 +19,47 @@ class Dashboard extends BaseController
     public function index()
     {
         if (session()->get('role') != 'admin') {
-
             return redirect()->to('/login');
-
         }
 
-        // TOTAL LOWONGAN
-        $total_lowongan =
-            $this->lowonganModel->countAll();
+        $db = \Config\Database::connect();
 
-        // TOTAL PELAMAR
-        $total_pelamar =
-            $this->lamaranModel->countAll();
+        // Auto-expire jobs whose end_date has passed
+        $db->query("UPDATE lowongan SET status='expired' WHERE end_date IS NOT NULL AND end_date < CURDATE() AND status = 'active'");
 
-        // TOTAL HIRED
-        $total_hired =
-            $this->lamaranModel
-                ->where('status', 'hired')
-                ->countAllResults();
+        $total_lowongan = $this->lowonganModel->countAll();
+        $total_pelamar  = $this->lamaranModel->countAll();
+        $total_hired    = $this->lamaranModel->where('status', 'diterima')->countAllResults();
+        $open_jobs      = $this->lowonganModel->where('status', 'active')->countAllResults();
+        $expired_jobs   = $this->lowonganModel->where('status', 'expired')->countAllResults();
 
-        // RECENT LAMARAN
-        $recent =
-            $this->lamaranModel
-                ->orderBy('tanggal', 'DESC')
-                ->findAll(5);
+        $recent = $db->table('lamaran l')
+            ->select('l.id_lamaran, l.tanggal, l.status_lamaran as status, p.nama_pelamar, low.nama_pekerjaan')
+            ->join('pelamar p',    'p.id_pelamar = l.id_pelamar')
+            ->join('lowongan low', 'low.id = l.id_lowongan')
+            ->orderBy('l.id_lamaran', 'DESC')
+            ->limit(5)
+            ->get()->getResultArray();
+
+        // Active/draft jobs with duration, days remaining, applicant count
+        $job_postings = $db->table('lowongan l')
+            ->select('l.id, l.nama_pekerjaan, l.start_date, l.end_date, l.status, COUNT(lm.id_lamaran) as total_applicants')
+            ->join('lamaran lm', 'lm.id_lowongan = l.id', 'left')
+            ->whereIn('l.status', ['active', 'draft'])
+            ->groupBy('l.id')
+            ->orderBy('l.end_date', 'ASC')
+            ->get()->getResultArray();
 
         return view('dashboard/index', [
-
+            'title'          => 'Dashboard Admin',
+            'menu'           => 'dashboard',
             'total_lowongan' => $total_lowongan,
             'total_pelamar'  => $total_pelamar,
             'total_hired'    => $total_hired,
-            'recent'         => $recent
-
+            'open_jobs'      => $open_jobs,
+            'expired_jobs'   => $expired_jobs,
+            'recent'         => $recent,
+            'job_postings'   => $job_postings,
         ]);
     }
 }

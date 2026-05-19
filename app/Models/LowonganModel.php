@@ -6,11 +6,14 @@ use CodeIgniter\Model;
 
 class LowonganModel extends Model
 {
-    protected $table = 'lowongan';
+    protected $table      = 'lowongan';
     protected $primaryKey = 'id';
 
     protected $allowedFields = [
         'nama_pekerjaan',
-        'deskripsi'
+        'deskripsi',
+        'start_date',
+        'end_date',
+        'status',
     ];
 }

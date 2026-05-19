@@ -12,9 +12,11 @@ class TahapanRekrutmenModel extends Model
 
     protected $allowedFields = [
         'id_lamaran',
+        'tahapan',
         'nama_tahap',
         'status',
         'catatan',
-        'dokumen'
+        'dokumen',
+        'created_at',
     ];
 }
